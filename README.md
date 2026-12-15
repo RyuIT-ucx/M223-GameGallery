@@ -20,10 +20,8 @@ docker compose up -d
 
 2. Das Backend in einem seperaten Terminal gleichzeitig starten:
 
-powershell:
-cd frontend,
-npm ci,
-npm run dev
+cd backend, 
+.\mvnw.cmd spring-boot:run
 
 3. In einem dritten Terminal das Frontend starten:
 
