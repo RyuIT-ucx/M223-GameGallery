@@ -21,15 +21,15 @@ docker compose up -d
 2. Das Backend in einem seperaten Terminal gleichzeitig starten:
 
 powershell:
-cd frontend
-npm ci
+cd frontend,
+npm ci,
 npm run dev
 
 3. In einem dritten Terminal das Frontend starten:
 
 powershell:
-cd frontend
-npm ci
+cd frontend,
+npm ci,
 npm run dev
 
 Danach ist die App unter http://localhost:5173 zu finden.
