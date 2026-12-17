@@ -30,4 +30,10 @@ public class GlobalExceptionHandler {
         }
         return new ErrorResponse(LocalDateTime.now(), 400, "Validierung fehlgeschlagen", fieldErrors);
     }
+    @ExceptionHandler(UsernameTakenException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleUsernameTaken(UsernameTakenException exception) {
+        return new ErrorResponse(LocalDateTime.now(), 409, exception.getMessage(), Map.of());
+}
+
 }
