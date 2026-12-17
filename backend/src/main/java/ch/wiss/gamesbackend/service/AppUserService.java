@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
+import java.util.List;
+
 
 @Service
 public class AppUserService {
@@ -54,6 +56,16 @@ public class AppUserService {
         String token = tokenService.createToken(user);
         return new LoginResponse(token, user.getUsername(), user.getRole().name());
     }
+
+    public List<AppUserDTO> getAllUsers() {
+        return appUserRepository.findAll().stream()
+            .map(user -> new AppUserDTO(
+                    user.getId(),
+                    user.getUsername(),
+                    user.getRole().name()))
+            .toList();
+    }
+
 
     private String normalize(String username) {
         return username.trim().toLowerCase(Locale.ROOT);
