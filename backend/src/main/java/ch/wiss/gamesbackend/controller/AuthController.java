@@ -1,6 +1,8 @@
 package ch.wiss.gamesbackend.controller;
 
 import ch.wiss.gamesbackend.dto.AppUserDTO;
+import ch.wiss.gamesbackend.dto.LoginRequest;
+import ch.wiss.gamesbackend.dto.LoginResponse;
 import ch.wiss.gamesbackend.dto.RegisterRequest;
 import ch.wiss.gamesbackend.service.AppUserService;
 import jakarta.validation.Valid;
@@ -25,5 +27,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public AppUserDTO register(@Valid @RequestBody RegisterRequest request) {
         return appUserService.register(request);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return appUserService.login(request);
     }
 }

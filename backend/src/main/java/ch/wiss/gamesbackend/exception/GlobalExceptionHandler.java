@@ -2,6 +2,7 @@ package ch.wiss.gamesbackend.exception;
 
 import ch.wiss.gamesbackend.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -17,23 +18,34 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(GameNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleNotFound(GameNotFoundException ex) {
-        return new ErrorResponse(LocalDateTime.now(), 404, ex.getMessage(), Map.of());
+    public ErrorResponse handleNotFound(GameNotFoundException exception) {
+        return new ErrorResponse(LocalDateTime.now(), 404, exception.getMessage(), Map.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleValidation(MethodArgumentNotValidException ex) {
+    public ErrorResponse handleValidation(MethodArgumentNotValidException exception) {
         Map<String, String> fieldErrors = new HashMap<>();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+
+        for (FieldError error : exception.getBindingResult().getFieldErrors()) {
             fieldErrors.put(error.getField(), error.getDefaultMessage());
         }
-        return new ErrorResponse(LocalDateTime.now(), 400, "Validierung fehlgeschlagen", fieldErrors);
+
+        return new ErrorResponse(LocalDateTime.now(), 400,
+                "Validierung fehlgeschlagen", fieldErrors);
     }
+
     @ExceptionHandler(UsernameTakenException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ErrorResponse handleUsernameTaken(UsernameTakenException exception) {
-        return new ErrorResponse(LocalDateTime.now(), 409, exception.getMessage(), Map.of());
-}
+        return new ErrorResponse(LocalDateTime.now(), 409,
+                exception.getMessage(), Map.of());
+    }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse handleBadCredentials(BadCredentialsException exception) {
+        return new ErrorResponse(LocalDateTime.now(), 401,
+                exception.getMessage(), Map.of());
+    }
 }
