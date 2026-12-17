@@ -1,18 +1,15 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
-
-
+import { apiFetch } from "./apiFetch";
 
 export async function getGames() {
-  const response = await fetch(`${API_URL}/games`);
+  const response = await apiFetch("/games");
   if (!response.ok) {
     throw new Error("Spiele konnten nicht geladen werden.");
   }
   return response.json();
 }
 
-
 export async function getGameById(id) {
-  const response = await fetch(`${API_URL}/games/${id}`);
+  const response = await apiFetch(`/games/${id}`);
   if (!response.ok) {
     if (response.status === 404) throw new Error("Spiel nicht gefunden.");
     throw new Error("Spiel konnte nicht geladen werden.");
@@ -20,9 +17,8 @@ export async function getGameById(id) {
   return response.json();
 }
 
-
 export async function createGame(game) {
-  const response = await fetch(`${API_URL}/games`, {
+  const response = await apiFetch("/games", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(game),
@@ -33,9 +29,8 @@ export async function createGame(game) {
   return response.json();
 }
 
-
 export async function updateGame(id, game) {
-  const response = await fetch(`${API_URL}/games/${id}`, {
+  const response = await apiFetch(`/games/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(game),
@@ -47,11 +42,8 @@ export async function updateGame(id, game) {
   return response.json();
 }
 
-
 export async function deleteGame(id) {
-  const response = await fetch(`${API_URL}/games/${id}`, {
-    method: "DELETE",
-  });
+  const response = await apiFetch(`/games/${id}`, { method: "DELETE" });
   if (!response.ok) {
     if (response.status === 404) throw new Error("Spiel nicht gefunden.");
     throw new Error("Spiel konnte nicht gelöscht werden.");
