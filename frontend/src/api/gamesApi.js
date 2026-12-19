@@ -1,52 +1,105 @@
 import { apiFetch } from "./apiFetch";
 
-export async function getGames() {
-  const response = await apiFetch("/games");
-  if (!response.ok) {
-    throw new Error("Spiele konnten nicht geladen werden.");
-  }
-  return response.json();
+const OWN_GAMES = "/games";
+
+export function adminGamesPath(userId) {
+  return `/admin/users/${userId}/games`;
 }
 
-export async function getGameById(id) {
-  const response = await apiFetch(`/games/${id}`);
-  if (!response.ok) {
-    if (response.status === 404) throw new Error("Spiel nicht gefunden.");
-    throw new Error("Spiel konnte nicht geladen werden.");
-  }
-  return response.json();
+export function fromApi(game) {
+  const firstReview = game.reviews?.[0];
+  return {
+    id: game.id,
+    version: game.version,
+    title: game.title,
+    genre: game.genre ?? "",
+    platform: game.platform ?? "",
+    imageUrl: game.imageUrl ?? "",
+    rating: firstReview?.rating ?? 0,
+    note: firstReview?.comment ?? "",
+    reviewerName: firstReview?.reviewerName ?? "",
+  };
 }
 
-export async function createGame(game) {
-  const response = await apiFetch("/games", {
+export function toApi(formData, reviewerName, version = null) {
+  return {
+    title: formData.title,
+    genre: formData.genre,
+    platform: formData.platform,
+    imageUrl: formData.imageUrl,
+    reviews: [
+      {
+        reviewerName,
+        rating: formData.rating,
+        comment: formData.note,
+      },
+    ],
+    version,
+  };
+}
+
+async function failWith(response, fallbackMessage) {
+  let message = fallbackMessage;
+
+  if (response.status === 404) {
+    message = "Spiel nicht gefunden.";
+  }
+
+  if (response.status === 409) {
+    const body = await response.json().catch(() => ({}));
+    message = body.message || "Die Daten wurden inzwischen geändert. Bitte lade neu.";
+  }
+
+  const error = new Error(message);
+  error.status = response.status;
+  throw error;
+}
+
+export async function getGames(basePath = OWN_GAMES) {
+  const response = await apiFetch(basePath);
+  if (!response.ok) {
+    await failWith(response, "Spiele konnten nicht geladen werden.");
+  }
+  const games = await response.json();
+  return games.map(fromApi);
+}
+
+export async function getGameById(id, basePath = OWN_GAMES) {
+  const response = await apiFetch(`${basePath}/${id}`);
+  if (!response.ok) {
+    await failWith(response, "Spiel konnte nicht geladen werden.");
+  }
+  return fromApi(await response.json());
+}
+
+export async function createGame(game, basePath = OWN_GAMES) {
+  const response = await apiFetch(basePath, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(game),
   });
   if (!response.ok) {
-    throw new Error("Spiel konnte nicht gespeichert werden.");
+    await failWith(response, "Spiel konnte nicht gespeichert werden.");
   }
-  return response.json();
+  return fromApi(await response.json());
 }
 
-export async function updateGame(id, game) {
-  const response = await apiFetch(`/games/${id}`, {
+export async function updateGame(id, game, basePath = OWN_GAMES) {
+  const response = await apiFetch(`${basePath}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(game),
   });
   if (!response.ok) {
-    if (response.status === 404) throw new Error("Spiel nicht gefunden.");
-    throw new Error("Spiel konnte nicht aktualisiert werden.");
+    await failWith(response, "Spiel konnte nicht aktualisiert werden.");
   }
-  return response.json();
+  return fromApi(await response.json());
 }
 
-export async function deleteGame(id) {
-  const response = await apiFetch(`/games/${id}`, { method: "DELETE" });
+export async function deleteGame(id, basePath = OWN_GAMES) {
+  const response = await apiFetch(`${basePath}/${id}`, { method: "DELETE" });
   if (!response.ok) {
-    if (response.status === 404) throw new Error("Spiel nicht gefunden.");
-    throw new Error("Spiel konnte nicht gelöscht werden.");
+    await failWith(response, "Spiel konnte nicht gelöscht werden.");
   }
   return true;
 }

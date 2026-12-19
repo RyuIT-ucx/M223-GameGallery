@@ -5,11 +5,21 @@ import ch.wiss.gamesbackend.dto.GameFormDTO;
 import ch.wiss.gamesbackend.service.GameService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/games")
 public class GameController {
 
     private final GameService gameService;
@@ -18,30 +28,32 @@ public class GameController {
         this.gameService = gameService;
     }
 
-    @GetMapping("/api/games")
-    public List<GameDTO> getGames() {
-        return gameService.getAllGames();
+    @GetMapping
+    public List<GameDTO> getGames(Authentication authentication) {
+        return gameService.getGamesOf(authentication.getName());
     }
 
-    @GetMapping("/api/games/{id}")
-    public GameDTO getGameById(@PathVariable Long id) {
-        return gameService.getGameById(id);
+    @GetMapping("/{id}")
+    public GameDTO getGameById(@PathVariable Long id, Authentication authentication) {
+        return gameService.getGameById(id, authentication.getName());
     }
 
-    @PostMapping("/api/games")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public GameDTO createGame(@Valid @RequestBody GameFormDTO form) {
-        return gameService.createGame(form);
+    public GameDTO createGame(@Valid @RequestBody GameFormDTO form, Authentication authentication) {
+        return gameService.createGame(form, authentication.getName());
     }
 
-    @PutMapping("/api/games/{id}")
-    public GameDTO updateGame(@PathVariable Long id, @Valid @RequestBody GameFormDTO form) {
-        return gameService.updateGame(id, form);
+    @PutMapping("/{id}")
+    public GameDTO updateGame(@PathVariable Long id,
+                              @Valid @RequestBody GameFormDTO form,
+                              Authentication authentication) {
+        return gameService.updateGame(id, form, authentication.getName());
     }
 
-    @DeleteMapping("/api/games/{id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteGame(@PathVariable Long id) {
-        gameService.deleteGame(id);
+    public void deleteGame(@PathVariable Long id, Authentication authentication) {
+        gameService.deleteGame(id, authentication.getName());
     }
 }

@@ -8,5 +8,6 @@ public record GameDTO(
         String genre,
         String platform,
         String imageUrl,
-        List<ReviewDTO> reviews
+        List<ReviewDTO> reviews,
+        Long version
 ) {}

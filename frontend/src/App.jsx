@@ -8,6 +8,7 @@ import EditGamePage from "./pages/EditGamePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminUserGamesPage from "./pages/AdminUserGamesPage";
 
 function App() {
   return (
@@ -25,6 +26,9 @@ function App() {
 
             <Route element={<RequireRole role="ADMIN" />}>
               <Route path="/admin/benutzer" element={<AdminUsersPage />} />
+              <Route path="/admin/benutzer/:userId/spiele" element={<AdminUserGamesPage />} />
+              <Route path="/admin/benutzer/:userId/spiele/neu" element={<AddGamePage />} />
+              <Route path="/admin/benutzer/:userId/spiele/:id/bearbeiten" element={<EditGamePage />} />
             </Route>
           </Route>
         </Routes>

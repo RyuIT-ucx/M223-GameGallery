@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 @Entity
 @Table(name = "app_users")
@@ -24,6 +25,10 @@ public class AppUser {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    @Version
+    @Column(columnDefinition = "bigint default 0")
+    private Long version;
 
     public AppUser() {
     }
@@ -48,5 +53,21 @@ public class AppUser {
 
     public Role getRole() {
         return role;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }
