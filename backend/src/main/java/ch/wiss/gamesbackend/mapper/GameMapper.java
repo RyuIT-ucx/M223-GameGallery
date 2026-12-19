@@ -26,7 +26,8 @@ public class GameMapper {
                 game.getGenre(),
                 game.getPlatform(),
                 game.getImageUrl(),
-                reviewDTOs
+                reviewDTOs,
+                game.getVersion()
         );
     }
 
@@ -41,11 +42,11 @@ public class GameMapper {
 
     public static Game toEntity(GameFormDTO dto) {
         Game game = new Game(dto.title(), dto.genre(), dto.platform(), dto.imageUrl());
-        addReviewsAusForm(game, dto);
+        addReviewsFromForm(game, dto);
         return game;
     }
 
-    public static void addReviewsAusForm(Game game, GameFormDTO dto) {
+    public static void addReviewsFromForm(Game game, GameFormDTO dto) {
         if (dto.reviews() != null) {
             for (ReviewFormDTO r : dto.reviews()) {
                 game.addReview(new Review(r.reviewerName(), r.rating(), r.comment()));

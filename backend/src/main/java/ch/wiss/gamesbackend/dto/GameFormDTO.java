@@ -16,5 +16,7 @@ public record GameFormDTO(
         String imageUrl,
 
         @Valid
-        List<ReviewFormDTO> reviews
+        List<ReviewFormDTO> reviews,
+
+        Long version
 ) {}

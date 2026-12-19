@@ -1,17 +1,23 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { createGame } from "../api/gamesApi";
+import { useNavigate, useParams } from "react-router-dom";
+import { adminGamesPath, createGame, toApi } from "../api/gamesApi";
+import { useAuth } from "../auth/useAuth";
 import GameForm from "../components/GameForm";
 
 
 function AddGamePage() {
+  const { userId } = useParams();
+  const { auth } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
+  const basePath = userId ? adminGamesPath(userId) : undefined;
+  const backPath = userId ? `/admin/benutzer/${userId}/spiele` : "/";
+
   async function handleCreate(formData) {
     try {
-      await createGame(formData);
-      navigate("/");
+      await createGame(toApi(formData, auth.username), basePath);
+      navigate(backPath);
     } catch (err) {
       setError(err.message);
     }

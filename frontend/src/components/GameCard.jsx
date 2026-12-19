@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 
 // Code für die "Cards" wurde mithilfe von Claude entworfen.
-function GameCard({ game, onDelete }) {
+function GameCard({ game, onDelete, editPath = `/spiele/${game.id}/bearbeiten` }) {
   return (
     <article className="game-card">
       {game.imageUrl ? (
@@ -17,7 +17,7 @@ function GameCard({ game, onDelete }) {
         {game.note && <p className="game-note">{game.note}</p>}
 
         <div className="game-actions">
-          <Link className="btn" to={`/spiele/${game.id}/bearbeiten`}>Bearbeiten</Link>
+          <Link className="btn" to={editPath}>Bearbeiten</Link>
           <button className="btn btn-danger" onClick={() => onDelete(game.id)}>Löschen</button>
         </div>
       </div>
